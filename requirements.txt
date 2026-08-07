@@ -1,0 +1,35 @@
+# Core deep-learning stack
+torch>=2.0
+transformers>=4.40
+peft>=0.10                 # LoRA
+safetensors>=0.4
+huggingface-hub>=0.24
+accelerate>=0.30
+
+# ESM3 (via HuggingFace)
+# NOTE: ESM3 (ESMC 300M) is loaded from the "Synthyra/ESMplusplus_small"
+# repository through transformers.AutoModelForMaskedLM.
+
+# Chem / drug encoder
+# MoleBERT: features are provided as pre-extracted pickles (see data/README.md)
+
+# Numerics
+numpy>=1.26,<2.1
+scipy>=1.11
+pandas>=2.2
+scikit-learn>=1.5
+xgboost>=2.0
+
+# Bayesian optimization
+scikit-optimize>=0.10
+
+# Visualization
+matplotlib>=3.8
+seaborn>=0.13
+
+# I/O
+openpyxl>=3.1              # Excel supplementary tables
+biopython>=1.83            # PDB parsing for attention annotation
+
+# Optional: acceleration
+# flash-attn>=2.5          # if compatible with your CUDA

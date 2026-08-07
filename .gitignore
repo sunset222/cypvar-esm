@@ -1,0 +1,44 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+env/
+
+# --- Data & model artifacts (distributed via Google Drive) ---
+data/*.pkl
+data/*.csv
+data/*.xlsx
+data/*.pdb
+data/*/
+!data/README.md
+
+# --- Training outputs ---
+runs/
+checkpoints/
+*.ckpt
+*.safetensors
+*.pt
+*.pth
+logs/
+*.log
+
+# --- Notebook / editor ---
+.ipynb_checkpoints/
+.vscode/
+.idea/
+*.swp
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- Secrets ---
+*.pem
+.env
