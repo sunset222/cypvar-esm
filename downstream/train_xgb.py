@@ -109,10 +109,18 @@ def outer_loao(allele):
     return [(np.where(allele != m)[0], np.where(allele == m)[0], m) for m in mutants]
 
 
-def inner_nested_cv(y_tr, n_inner):
+def inner_nested_cv(tr_outer, y, n_inner):
+    """Return inner splits as ABSOLUTE indices into the full X/y arrays.
+
+    StratifiedKFold operates on the outer-train subset (relative indices
+    0..len(tr_outer)-1); we then remap through tr_outer so the returned
+    (tr, vl) pairs never leak samples from the outer test fold.
+    """
+    y_tr = y[tr_outer]
     bins = pd.qcut(y_tr, q=10, labels=False, duplicates='drop')
     skf  = StratifiedKFold(n_splits=n_inner, shuffle=True, random_state=SEED)
-    return list(skf.split(np.zeros(len(y_tr)), bins))
+    return [(tr_outer[t], tr_outer[v])
+            for t, v in skf.split(np.zeros(len(y_tr)), bins)]
 
 
 def inner_loao(tr_outer, allele):
@@ -213,7 +221,7 @@ def main():
 
     if args.protocol == 'nested_cv':
         outer_splits = outer_nested_cv(y, args.n_outer)
-        get_inner    = lambda tr_outer: inner_nested_cv(y[tr_outer], args.n_inner)
+        get_inner    = lambda tr_outer: inner_nested_cv(tr_outer, y, args.n_inner)
     else:  # loao
         outer_splits = outer_loao(allele)
         get_inner    = lambda tr_outer: inner_loao(tr_outer, allele)
