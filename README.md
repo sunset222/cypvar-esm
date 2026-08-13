@@ -61,7 +61,7 @@ pip install -r requirements.txt
 
 ---
 
-## Reproducing the paper
+## Fine-tuning and downstream task training
 
 ### 1. Fine-tune ESM3 on the CYP2 subfamily variants
 
