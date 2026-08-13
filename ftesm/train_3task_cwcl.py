@@ -33,8 +33,8 @@ if __name__ == '__main__':
     import numpy as np
     from transformers import AutoModelForMaskedLM, TrainingArguments, Trainer, TrainerCallback
     from peft import LoraConfig, get_peft_model
-    from src.varmodel_MT_lora5_linear import CYPVarAM
-    from src.utils.training_utils import set_seed
+    from model_ftesm import CYPVarAM
+    from training_utils import set_seed
 
     set_seed(42)
 
@@ -77,8 +77,7 @@ if __name__ == '__main__':
     print(f'Config: temp={args.temperature} bs={args.batch_size} lora_lr={args.lora_lr} other_lr={args.other_lr} v2l_w={args.cwcl_v2l_weight} lcls={args.lambda_cls} lcwcl={args.lambda_cwcl} epochs={args.epochs} full_data={args.full_data} regression={args.regression} film={not args.no_film} no_proj={args.no_proj}')
 
     esm_model = AutoModelForMaskedLM.from_pretrained(
-        '/home/jovyan/hyunho/.cache/huggingface/hub/models--Synthyra--ESMplusplus_small/snapshots/main',
-        trust_remote_code=True
+        'Synthyra/ESMplusplus_small', trust_remote_code=True
     )
     tokenizer = esm_model.tokenizer
     intermed_list = [
@@ -107,7 +106,7 @@ if __name__ == '__main__':
     enc1 = tokenizer(list(train_df['wt_seq'].values), padding=True)
     enc2 = tokenizer(list(train_df['Sequence'].values), padding=True)
 
-    from src.utils.esmfinetune_3labels import (
+    from esmfinetune_3labels import (
         MultiTaskVarDataset, TripletFromPairsDataset, MultiTaskTripletCollator,
     )
     train_dataset = TripletFromPairsDataset(

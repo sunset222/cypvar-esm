@@ -1,6 +1,6 @@
 # CYP2D6 Variant–Drug Metabolic Activity Prediction via Fine-tuned Protein Language Modelling
 
-Code accompanying the paper "Predicting CYP2D6 variant–drug metabolic activity through experimental profiling and contrastive protein language modelling" (Briefings in Bioinformatics, 2026).
+Code accompanying the paper "Predicting CYP2D6 variant–drug metabolic activity through experimental profiling and contrastive protein language modelling"
 
 This repository provides the fine-tuning pipeline for the CYP2D6-adapted ESM3 encoder (**FT-ESM**) and the downstream variant–drug regression pipeline (XGBoost) used in the paper. The CYP2 subfamily fine-tuning corpus, the in-house CYP2D6 variant–drug measurement dataset, the pre-trained FT-ESM checkpoint, and the pre-extracted FT-ESM and MoleBERT embedding pickles are distributed separately through the accompanying Google Drive (see `data/README.md`).
 
@@ -12,14 +12,18 @@ This repository provides the fine-tuning pipeline for the CYP2D6-adapted ESM3 en
 CYP2D6-FTESM/
 ├── ftesm/                       # Fine-tuning of the ESM3 protein language model
 │   ├── model_ftesm.py           # LoRA + FiLM + CWCL model definition
-│   └── train_3task_cwcl.py      # Main training entry point (3-target regression + CWCL)
+│   ├── train_3task_cwcl.py      # Main training entry (3-target regression + CWCL, DDP)
+│   ├── esmfinetune_3labels.py   # Dataset / collator classes used by training
+│   └── training_utils.py        # Seeding + LR-scheduler helpers
 │
 ├── downstream/                  # Variant–drug regression pipeline (XGBoost)
-│   ├── train_nestedCV.py        # Nested-CV training driver (10-fold stratified nested CV)
-│   └── bayesopt_xgb_v4.py       # XGBoost hyperparameter Bayesian optimization
+│   └── train_xgb.py             # XGB training driver, --protocol {nested_cv|loao}
+│                                 #   (BayesOpt on first outer's inner CV,
+│                                 #    inner-ensemble outer prediction)
 │
 ├── configs/
-│   └── run_reg_long.sh          # Reference training launcher (multi-GPU torchrun)
+│   ├── run_ftesm_paper.sh       # ESM3 fine-tuning launcher (paper's exact command)
+│   └── run_downstream_xgb.sh    # Downstream XGB nested-CV + LOAO launcher
 │
 ├── data/                        # (Not tracked in git) — see data/README.md
 │
@@ -61,30 +65,49 @@ pip install -r requirements.txt
 
 ### 1. Fine-tune ESM3 on the CYP2 subfamily variants
 
+The training command used in the paper is wrapped in `configs/run_ftesm_paper.sh`:
+
 ```bash
-torchrun --nproc_per_node=4 ftesm/train_3task_cwcl.py \
-    --epochs 200 --lora_lr 2e-5 --other_lr 2e-5 \
-    --temperature 0.05 --batch_size 8 \
-    --cwcl_v2l_weight 0.7 --lambda_cls 1.0 --lambda_cwcl 1.0 \
-    --regression --cwcl_use_diff \
-    --data_file data/cyp2_family_45pct_cutoff.pkl \
-    --output_dir runs/ftesm_reg_cwcl
+bash configs/run_ftesm_paper.sh
 ```
 
-The exact hyperparameters used in the paper are wrapped in `configs/run_reg_long.sh`.
+Equivalent explicit command (global batch size 32 = 8 per GPU × 4 GPUs, FiLM enabled, 200 epochs on all 3,708 CYP2 subfamily variants):
+
+```bash
+cd ftesm
+torchrun --nproc_per_node=4 train_3task_cwcl.py \
+    --epochs 200 --lora_lr 2e-5 --other_lr 2e-5 \
+    --temperature 0.05 --batch_size 8 --cwcl_v2l_weight 0.7 \
+    --lambda_cls 1.0 --lambda_cwcl 1.0 \
+    --full_data --regression --cwcl_use_diff \
+    --lora_r 16 --lora_min_layer 24 \
+    --data_file ../data/cyp2_family_45pct_cutoff.pkl \
+    --output_dir ../runs/ftesm_paper
+```
+
+Ablation variants (Reg-only, CWCL-only) use the same command with `--lambda_cwcl 0.0` or `--lambda_cls 0.0`.
 
 ### 2. Train the downstream XGBoost regressor
 
+`downstream/train_xgb.py` runs the paper's downstream nested-CV pipeline: XGB with per-outer inner-model ensembling and BayesOpt hyperparameters (fit once on the first outer fold's inner splits, reused across all outer folds). Two evaluation protocols are supported via `--protocol`:
+
 ```bash
-# 10-fold stratified nested CV using pre-extracted FT-ESM + MoleBERT features
-python downstream/train_nestedCV.py \
-    --features data/CYP2D6_variant_FAM_reg_ep200_SWA5_KIT.pkl \
-    --drug_features data/MoleBERT_Substrate.pkl \
-    --regressor xgb \
-    --output runs/downstream_ft_xgb
+# 10-fold stratified nested CV (paper's internal table)
+python downstream/train_xgb.py --protocol nested_cv \
+    --pairs_csv   data/cyp2d6_variant_drug_291pairs.csv \
+    --protein_pkl data/ftesm_variant_embeddings.pkl \
+    --drug_pkl    data/molebert_drug_embeddings.pkl \
+    --out_dir     runs/downstream_xgb_nested_cv
+
+# Protein leave-one-allele-out (LOAO): 8 outer x 7 inner
+python downstream/train_xgb.py --protocol loao \
+    --pairs_csv   data/cyp2d6_variant_drug_291pairs.csv \
+    --protein_pkl data/ftesm_variant_embeddings.pkl \
+    --drug_pkl    data/molebert_drug_embeddings.pkl \
+    --out_dir     runs/downstream_xgb_loao
 ```
 
-XGBoost hyperparameters are optimized by Bayesian optimization inside the inner CV loop (see `downstream/bayesopt_xgb_v4.py`).
+The wrapper `configs/run_downstream_xgb.sh` runs both protocols back-to-back with the default paths.
 
 ---
 
@@ -92,11 +115,6 @@ XGBoost hyperparameters are optimized by Bayesian optimization inside the inner 
 
 Please cite the accompanying paper if you use this code:
 
-```
-Kim H, [others], et al. Predicting CYP2D6 variant–drug metabolic activity through
-experimental profiling and contrastive protein language modelling.
-Briefings in Bioinformatics, 2026.
-```
 
 ---
 
