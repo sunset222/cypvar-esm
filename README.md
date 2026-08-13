@@ -115,6 +115,27 @@ The wrapper `configs/run_downstream_xgb.sh` runs both protocols back-to-back wit
 
 Please cite the accompanying paper if you use this code:
 
+```bibtex
+@article{kim2026cypvar,
+  title   = {Predicting {CYP2D6} variant--drug metabolic activity through
+             experimental profiling and contrastive protein language modelling},
+  author  = {Kim, Hyunho and Ryu, Chang Seon and Na, Yeabean and Yoo, Sunyong
+             and Cho, Hyunki and Jeong, Hee-Jin and Lee, Seon-Min and
+             Kim, Jong-Hwan and Kang, Myung-Gyun},
+  journal = {Journal of Cheminformatics},
+  year    = {2026},
+  note    = {Code archive: \url{https://doi.org/10.5281/zenodo.17247472}}
+}
+```
+
+Plain-text form:
+
+> Kim H, Ryu CS, Na Y, Yoo S, Cho H, Jeong H-J, Lee S-M, Kim J-H, Kang M-G.
+> Predicting CYP2D6 variant–drug metabolic activity through experimental
+> profiling and contrastive protein language modelling.
+> *Journal of Cheminformatics*, 2026.
+> Code: https://github.com/sunset222/cypvar-esm
+> DOI: https://doi.org/10.5281/zenodo.17247472
 
 ---
 

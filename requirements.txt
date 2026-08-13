@@ -20,10 +20,8 @@ pandas>=2.2
 scikit-learn>=1.5
 xgboost>=2.0
 
-# Bayesian optimization
+# Bayesian optimization (imported as `bayes_opt` by downstream/train_xgb.py)
 bayesian-optimization>=1.5
-scikit-optimize>=0.10        # optional; unused in current pipeline
-
 
 # Visualization
 matplotlib>=3.8
