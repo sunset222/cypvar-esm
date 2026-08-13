@@ -21,7 +21,9 @@ scikit-learn>=1.5
 xgboost>=2.0
 
 # Bayesian optimization
-scikit-optimize>=0.10
+bayesian-optimization>=1.5
+scikit-optimize>=0.10        # optional; unused in current pipeline
+
 
 # Visualization
 matplotlib>=3.8
