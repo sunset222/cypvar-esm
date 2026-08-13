@@ -14,7 +14,7 @@ export MKL_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1
 
-DATA=data/cyp2_family_45pct_cutoff.pkl
+DATA=data/01_training_corpus/cyp2_family_45pct_cutoff.pkl
 OUTDIR=runs/ftesm_paper
 
 cd ftesm

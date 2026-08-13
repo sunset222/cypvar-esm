@@ -81,7 +81,7 @@ torchrun --nproc_per_node=4 train_3task_cwcl.py \
     --lambda_cls 1.0 --lambda_cwcl 1.0 \
     --full_data --regression --cwcl_use_diff \
     --lora_r 16 --lora_min_layer 24 \
-    --data_file ../data/cyp2_family_45pct_cutoff.pkl \
+    --data_file ../data/01_training_corpus/cyp2_family_45pct_cutoff.pkl \
     --output_dir ../runs/ftesm_paper
 ```
 
@@ -94,16 +94,16 @@ Ablation variants (Reg-only, CWCL-only) use the same command with `--lambda_cwcl
 ```bash
 # 10-fold stratified nested CV (paper's internal table)
 python downstream/train_xgb.py --protocol nested_cv \
-    --pairs_csv   data/cyp2d6_variant_drug_291pairs.csv \
-    --protein_pkl data/ftesm_variant_embeddings.pkl \
-    --drug_pkl    data/molebert_drug_embeddings.pkl \
+    --pairs_csv   data/02_inhouse_data/cyp2d6_variant_drug_291pairs.csv \
+    --protein_pkl data/04_embeddings/ftesm_variant_embeddings.pkl \
+    --drug_pkl    data/04_embeddings/molebert_drug_embeddings.pkl \
     --out_dir     runs/downstream_xgb_nested_cv
 
 # Protein leave-one-allele-out (LOAO): 8 outer x 7 inner
 python downstream/train_xgb.py --protocol loao \
-    --pairs_csv   data/cyp2d6_variant_drug_291pairs.csv \
-    --protein_pkl data/ftesm_variant_embeddings.pkl \
-    --drug_pkl    data/molebert_drug_embeddings.pkl \
+    --pairs_csv   data/02_inhouse_data/cyp2d6_variant_drug_291pairs.csv \
+    --protein_pkl data/04_embeddings/ftesm_variant_embeddings.pkl \
+    --drug_pkl    data/04_embeddings/molebert_drug_embeddings.pkl \
     --out_dir     runs/downstream_xgb_loao
 ```
 

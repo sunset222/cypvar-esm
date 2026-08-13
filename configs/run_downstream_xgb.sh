@@ -7,9 +7,9 @@
 # =============================================================================
 set -e
 
-PAIRS=data/cyp2d6_variant_drug_291pairs.csv
-PROT=data/ftesm_variant_embeddings.pkl
-DRUG=data/molebert_drug_embeddings.pkl
+PAIRS=data/02_inhouse_data/cyp2d6_variant_drug_291pairs.csv
+PROT=data/04_embeddings/ftesm_variant_embeddings.pkl
+DRUG=data/04_embeddings/molebert_drug_embeddings.pkl
 
 # 1. Nested CV (10 outer x 9 inner)
 python downstream/train_xgb.py --protocol nested_cv \
